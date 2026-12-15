@@ -8,9 +8,9 @@ Rule checks (`tools/RunEvaluation.cs`, 3 runs per case): 30/30 runs passed.
 
 AI-assisted evaluators (`labs/evaluation/evaluate.py`, judge gpt-5-mini, scale 1 to 5):
 
-- Groundedness: 4.82
-- Relevance: 4.91
-- Tool call accuracy: 4.14
+- Groundedness: 4.82 (28 of 30 rows scored)
+- Relevance: 4.91 (22 of 30 rows scored)
+- Tool call accuracy: 4.14 (21 of 30 rows scored)
 
 Not every row got a score. Rows without a function call (manual-low-coolant-flow,
 alarm-history-not-live) cannot get a tool call accuracy score, and the judge returned no result for

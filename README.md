@@ -47,10 +47,10 @@ the agent has its answer. The API returns the answer, the cited files and every 
 ## Prerequisites
 
 - Azure subscription with a Microsoft Foundry project and a `gpt-5-mini` model deployment
-- Role **Azure AI User** on the Foundry project; for the Python evaluators also
+- Role **Foundry User** (or Owner) on the Foundry project; for the Python evaluators also
   **Cognitive Services OpenAI User** on the Foundry resource
-- [.NET 10 SDK](https://dotnet.microsoft.com/download), [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
-- Python 3.12 or later, only for `labs/evaluation`
+- [.NET SDK](https://dotnet.microsoft.com/download) 10 or later (tested with 11.0.101), [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
+- Python 3.11 or later (tested with 3.11 and 3.13), only for `labs/evaluation`
 - Windows, only for the desktop app
 
 Authentication uses `DefaultAzureCredential`. There are no API keys; sign in with `az login`.
@@ -99,8 +99,8 @@ To remove everything `SetupAgent.cs` created: `dotnet run tools/SetupAgent.cs --
 ## Results
 
 A fresh agent created with `SetupAgent.cs` passed 30 of 30 rule-check runs (10 cases, 3 runs each).
-The AI-assisted evaluators scored groundedness 4.82, relevance 4.91 and tool call accuracy 4.14 on a
-scale of 1 to 5. Details in [eval/runs/2026-12-14-fresh-setup](eval/runs/2026-12-14-fresh-setup/summary.md).
+The AI-assisted evaluators scored groundedness 4.82 (28 rows scored), relevance 4.91 (22 rows) and
+tool call accuracy 4.14 (21 rows) on a scale of 1 to 5. Details in [eval/runs/2026-12-14-fresh-setup](eval/runs/2026-12-14-fresh-setup/summary.md).
 
 ## Limitations
 
@@ -113,8 +113,8 @@ scale of 1 to 5. Details in [eval/runs/2026-12-14-fresh-setup](eval/runs/2026-12
 
 ## Articles
 
-The project is described in an article series on [parago.de](https://www.parago.de). Links follow
-when the parts are published.
+The project is described in an article on [parago.de](https://www.parago.de). The link follows when
+it is published.
 
 ## License
 

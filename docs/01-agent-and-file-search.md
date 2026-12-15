@@ -36,6 +36,9 @@ Goal: a Foundry agent that answers questions from the machine manuals and cites 
 
 - Edit `agent/instructions.txt` or `agent/machine-tool.json`, then run `SetupAgent.cs` again. It saves
   a new agent version only when model, instructions or tool changed.
+- `SetupAgent.cs` builds the agent definition from the repo files. Settings changed only in the
+  portal are not kept in the new version.
+- `--delete` deletes the agent named in the configuration, its vector store and the uploaded files.
 - Changed knowledge files are not uploaded again. Run `dotnet run tools/SetupAgent.cs --delete`, then
   create the agent again.
 
