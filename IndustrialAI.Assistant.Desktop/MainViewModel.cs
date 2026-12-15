@@ -18,6 +18,10 @@ public sealed partial class MainViewModel(DiagnosticsClient client, TimeSpan tim
     [ObservableProperty]
     public partial string? Error { get; set; }
 
+    // ok, warning, critical or unknown; null while there is no answer.
+    [ObservableProperty]
+    public partial string? Severity { get; set; }
+
     // What the answer is based on: live values from get_machine_status, cited files, File Search queries.
     [ObservableProperty]
     public partial IReadOnlyList<MachineReading> LiveValues { get; set; } = [];
@@ -35,6 +39,7 @@ public sealed partial class MainViewModel(DiagnosticsClient client, TimeSpan tim
     {
         Error = null;
         Answer = "";
+        Severity = null;
         LiveValues = [];
         Sources = [];
         SearchQueries = [];
@@ -44,6 +49,7 @@ public sealed partial class MainViewModel(DiagnosticsClient client, TimeSpan tim
             var result = await client.AskAsync(Question.Trim(), cancellationToken);
 
             Answer = result.Answer;
+            Severity = result.Diagnosis?.Severity;
             Sources = result.Sources;
             LiveValues = result.ToolCalls
                 .Where(call => call.Name == "get_machine_status")

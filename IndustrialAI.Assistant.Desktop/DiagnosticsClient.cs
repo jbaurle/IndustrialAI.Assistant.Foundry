@@ -20,5 +20,8 @@ public sealed class DiagnosticsClient(HttpClient http)
     }
 }
 
-public sealed record DiagnosticResult(string Answer, string[] Sources, ToolCall[] ToolCalls);
+public sealed record DiagnosticResult(string Answer, Diagnosis? Diagnosis, string[] Sources, ToolCall[] ToolCalls);
+
+// The app shows the answer as Markdown; from the structured part it only needs the severity.
+public sealed record Diagnosis(string Severity);
 public sealed record ToolCall(string Name, string Arguments, string Result);

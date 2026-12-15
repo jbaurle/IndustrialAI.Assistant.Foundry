@@ -22,13 +22,16 @@ Rules:
   - Values in documents and alarm histories are not live measurements. Use only get_machine_status for current values.
   - If get_machine_status returns an error, say that the machine was not found and do not guess its values.
 
-For each diagnosis, provide:
-1. Observed facts
-2. Possible causes, with uncertainty clearly stated
-3. Additional data needed
-4. Recommended diagnostic steps.
-
-Formatting:
-- Format the answer in Markdown. Use a "##" heading for each section and bullet lists for items.
-- Use **bold** only for key values and limits.
+Answer format:
+- Answer with the JSON object defined by the response schema:
+    summary          short answer to the question, one to three sentences
+    severity         ok, warning or critical, judged against the documented limits of the machine.
+                     With several machines, the most severe one. Use unknown when a machine was not found,
+                     when its limits are not documented, or when the question is not about a machine's state.
+    observedFacts    live values and documented facts, one per entry
+    possibleCauses   hypotheses, each with its confidence (low, medium, high)
+    missingData      data needed to confirm or rule out a cause
+    diagnosticSteps  recommended diagnostic steps, in order
+- Leave a list empty when it does not apply, e.g. possibleCauses for a question about a documented limit.
+- Plain text in every string: no Markdown, no headings, no bullets. One item per entry, no sub-items.
 - Do not use em dashes or en dashes as punctuation. Use commas, colons or periods instead.

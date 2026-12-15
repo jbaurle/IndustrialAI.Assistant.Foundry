@@ -1,11 +1,11 @@
-# Industrial AI Assistant
+# Industrial AI Assistant (Foundry)
 
 A support assistant for machine diagnostics, built on Microsoft Foundry and .NET 10. It answers
 questions such as "Why is machine 3 overheating?" by combining two sources:
 
 - **Documentation** through File Search (RAG) over four machine manuals in `knowledge/`.
-- **Live machine data** through function calling: the agent calls `get_machine_status`, the API runs
-  it against simulated sensor values.
+- **Live machine data** through function calling. The agent calls `get_machine_status`, and the API
+  runs it against simulated sensor values.
 
 The repo also contains an evaluation set with rule checks and AI-assisted evaluators, and a WPF
 desktop client.
@@ -19,8 +19,10 @@ desktop client.
 Diagram source: [docs/architecture.mmd](docs/architecture.mmd) (Mermaid).
 
 The agent decides which tools to use. File Search runs inside Foundry. `get_machine_status` is a
-function tool: Foundry returns the call to the API, the API runs it and sends the result back until
-the agent has its answer. The API returns the answer, the cited files and every tool call.
+function tool. Foundry returns the call to the API. The API runs it and sends the result back. This
+repeats until the agent has its answer. The agent answers with JSON (summary, severity, facts,
+causes, missing data, diagnostic steps). The API returns it as `diagnosis` and as Markdown in
+`answer`, with the cited files and every tool call.
 
 ## Repository layout
 
@@ -28,6 +30,7 @@ the agent has its answer. The API returns the answer, the cited files and every 
 | --- | --- |
 | `agent/instructions.txt` | Agent instructions |
 | `agent/machine-tool.json` | Definition of the `get_machine_status` function tool |
+| `agent/diagnosis-schema.json` | JSON schema of the agent's answer (structured output) |
 | `knowledge/` | The four manuals the agent searches |
 | `tools/SetupAgent.cs` | Creates or updates the agent from `agent/` and `knowledge/` |
 | `IndustrialAI.Assistant.Api/` | Minimal API with the endpoint `POST /api/diagnostics` |
@@ -35,19 +38,20 @@ the agent has its answer. The API returns the answer, the cited files and every 
 | `eval/cases.json` | 10 evaluation cases |
 | `tools/RunEvaluation.cs` | Rule checks: tool calls, values in the answer, cited sources |
 | `labs/evaluation/` | AI-assisted evaluators (Python, `azure-ai-evaluation`), local and in Foundry |
+| `labs/structured-output/` | Lab: checks whether File Search still returns citations with a JSON schema |
 | `eval/runs/` | Saved evaluation runs with summaries |
 | `docs/` | Step-by-step guides per phase |
 
 ## Prerequisites
 
 - Azure subscription with a Microsoft Foundry project and a `gpt-5-mini` model deployment
-- Role **Foundry User** (or Owner) on the Foundry project; for the Python evaluators also
-  **Cognitive Services OpenAI User** on the Foundry resource
+- Role **Foundry User** (or Owner) on the Foundry project
+- For the Python evaluators, also **Cognitive Services OpenAI User** on the Foundry resource
 - [.NET SDK](https://dotnet.microsoft.com/download) 10 or later (tested with 11.0.101), [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
 - Python 3.11 or later (tested with 3.11 and 3.13), only for `labs/evaluation`
 - Windows, only for the desktop app
 
-Authentication uses `DefaultAzureCredential`. There are no API keys; sign in with `az login`.
+Authentication uses `DefaultAzureCredential`. There are no API keys. Sign in with `az login`.
 
 ## Quickstart
 
@@ -76,9 +80,9 @@ dotnet run tools/RunEvaluation.cs 3
 dotnet run --project IndustrialAI.Assistant.Desktop
 ```
 
-Instead of user secrets, all .NET projects, tools and Python scripts also read the environment
-variables `Foundry__ProjectEndpoint` and `Foundry__AgentName`. `Foundry__ModelDeployment` changes the
-model deployment for `SetupAgent.cs` (default `gpt-5-mini`).
+You can set environment variables instead of user secrets. All .NET projects, tools and Python
+scripts read `Foundry__ProjectEndpoint` and `Foundry__AgentName`. `Foundry__ModelDeployment` changes
+the model deployment for `SetupAgent.cs` (default `gpt-5-mini`).
 
 To remove everything `SetupAgent.cs` created: `dotnet run tools/SetupAgent.cs --delete`.
 
@@ -89,26 +93,30 @@ To remove everything `SetupAgent.cs` created: `dotnet run tools/SetupAgent.cs --
 3. [Tool calling with live machine data](docs/03-tool-calling.md)
 4. [Evaluation](docs/04-evaluation.md)
 5. [WPF desktop app](docs/05-desktop-app.md)
+6. [Structured output](docs/06-structured-output.md)
 
 ## Results
 
-A fresh agent created with `SetupAgent.cs` passed 30 of 30 rule-check runs (10 cases, 3 runs each).
-The AI-assisted evaluators scored groundedness 4.82 (28 rows scored), relevance 4.91 (22 rows) and
-tool call accuracy 4.14 (21 rows) on a scale of 1 to 5. Details in [eval/runs/2026-12-14-fresh-setup](eval/runs/2026-12-14-fresh-setup/summary.md).
+With structured output (agent version 9) the agent passed 30 of 30 rule-check runs (10 cases,
+3 runs each, including the severity check). The AI-assisted evaluators scored groundedness 4.89
+(27 rows scored), relevance 4.96 (23 rows) and tool call accuracy 4.18 (22 rows) on a scale of 1 to 5.
+Details in [eval/runs/2026-12-15-structured-output](eval/runs/2026-12-15-structured-output/summary.md).
+The run before structured output: [eval/runs/2026-12-14-fresh-setup](eval/runs/2026-12-14-fresh-setup/summary.md).
 
 ## Limitations
 
-- Local demo: the API has no authentication and runs on HTTP only.
+- The API is a local demo. It has no authentication and runs on HTTP only.
 - The machine data is simulated (`MachineDataService.cs`, machines 1 to 5).
 - `Azure.AI.Extensions.OpenAI` 2.0.0 is built against `OpenAI` 2.9.1. Do not add a direct reference
-  to a newer `OpenAI` package: it compiles, but fails at runtime with a `MissingMethodException`.
+  to a newer `OpenAI` package. The project compiles but fails at runtime with a
+  `MissingMethodException`.
 - Agent runs with tool calls and File Search take 20 to 60 seconds.
-- Answers come from a language model and can vary between runs; the evaluation shows how much.
+- Answers come from a language model and can vary between runs. The evaluation shows how much.
 
 ## Articles
 
-The project is described in an article on [parago.de](https://www.parago.de). The link follows when
-it is published.
+An article on [parago.de](https://www.parago.de) describes the project. I will add the link when
+the article is online.
 
 ## License
 

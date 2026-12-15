@@ -7,10 +7,10 @@ Goal: a Foundry agent that answers questions from the machine manuals and cites 
 `tools/SetupAgent.cs` creates three things in the Foundry project:
 
 1. The four files from `knowledge/`, uploaded with purpose `assistants`.
-2. A vector store `<agent name>-manuals` with these files. Indexing runs in the background; the script
-   waits until it is completed, because File Search finds nothing before that.
-3. A prompt agent with model `gpt-5-mini` (reasoning effort low), the instructions from
-   `agent/instructions.txt` and two tools: File Search on the vector store and the function tool
+2. A vector store `<agent name>-manuals` with these files. Indexing runs in the background. The script
+   waits until indexing completes, because File Search finds nothing before that.
+3. A prompt agent with model `gpt-5-mini` (reasoning effort low) and the instructions from
+   `agent/instructions.txt`. It has two tools, File Search on the vector store and the function tool
    from `agent/machine-tool.json` (used from step 3 on).
 
 ## Steps
@@ -29,18 +29,19 @@ Goal: a Foundry agent that answers questions from the machine manuals and cites 
    Saved version 1
    ```
 
-4. Check the agent in the Foundry portal (ai.azure.com): project, Agents, your agent. Ask
+4. In the Foundry portal (ai.azure.com), open the project, then Agents, then your agent. Ask
    "What can cause low coolant flow?" in the Playground. The answer cites `pump-and-flow-sensor.txt`.
 
 ## Change the agent
 
-- Edit `agent/instructions.txt` or `agent/machine-tool.json`, then run `SetupAgent.cs` again. It saves
-  a new agent version only when model, instructions or tool changed.
-- `SetupAgent.cs` builds the agent definition from the repo files. Settings changed only in the
-  portal are not kept in the new version.
+- Edit `agent/instructions.txt`, `agent/machine-tool.json` or `agent/diagnosis-schema.json` (step 6),
+  then run `SetupAgent.cs` again. It saves a new agent version only when the model, the
+  instructions, the tools or the schema have changed.
+- `SetupAgent.cs` builds the agent definition from the repo files. The new version drops settings
+  that you changed only in the portal.
 - `--delete` deletes the agent named in the configuration, its vector store and the uploaded files.
-- Changed knowledge files are not uploaded again. Run `dotnet run tools/SetupAgent.cs --delete`, then
-  create the agent again.
+- `SetupAgent.cs` does not upload changed knowledge files again. Run
+  `dotnet run tools/SetupAgent.cs --delete`, then create the agent again.
 
 ## Pitfalls
 
@@ -48,5 +49,5 @@ Goal: a Foundry agent that answers questions from the machine manuals and cites 
   **Save**. The API always uses the latest version.
 - Upload files with their bare file name. With the path overload of `UploadFileAsync`, the stored
   name is `knowledge\machine-3-manual.txt`, and that name appears in every citation.
-- The new Foundry portal cannot add function tools to an agent (December 2026): its tool dialog
-  offers OpenAPI, MCP, A2A and catalog tools only. Function tools are added with the SDK.
+- The new Foundry portal cannot add function tools to an agent (December 2026). Its tool dialog
+  offers OpenAPI, MCP, A2A and catalog tools only. Add function tools with the SDK.

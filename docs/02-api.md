@@ -13,7 +13,7 @@ Code: `IndustrialAI.Assistant.Api/Program.cs`.
 3. `CreateResponseAsync` runs the agent. The answer text is `response.GetOutputText()`.
 4. The cited files come from `FileCitationMessageAnnotation.Filename` on the output text parts.
 5. File Search can leave inline markers such as `fileciteturn0file1` in the text. A regex removes
-   them, a second one the space they leave before punctuation.
+   them. A second regex removes the space they leave before punctuation.
 
 ## Steps
 
@@ -32,10 +32,11 @@ Code: `IndustrialAI.Assistant.Api/Program.cs`.
 
 ## Pitfalls
 
-- Package versions: `Azure.AI.Projects` 2.0.1 and `Azure.AI.Extensions.OpenAI` 2.0.0. The latter is
-  built against `OpenAI` 2.9.1. A direct reference to `OpenAI` 2.14.0 compiles but fails at runtime
-  with `MissingMethodException: ResponsesClient..ctor(ClientPipeline, OpenAIClientOptions)`. Leave the
-  `OpenAI` package out; 2.9.1 comes in transitively.
+- Package versions: `Azure.AI.Projects` 2.0.1 and `Azure.AI.Extensions.OpenAI` 2.0.0.
+  `Azure.AI.Extensions.OpenAI` is built against `OpenAI` 2.9.1. A direct reference to `OpenAI` 2.14.0
+  compiles but fails at runtime with
+  `MissingMethodException: ResponsesClient..ctor(ClientPipeline, OpenAIClientOptions)`. Do not
+  reference the `OpenAI` package. NuGet adds version 2.9.1 as a transitive dependency.
 - Visual Studio `.http` requests time out after 20 seconds by default. Agent runs take 20 to 60
   seconds.
 - The Foundry SDK types are marked experimental. `#pragma warning disable OPENAI001` in `Program.cs`

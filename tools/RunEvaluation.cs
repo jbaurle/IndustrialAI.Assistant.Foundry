@@ -1,6 +1,7 @@
 #:property PublishAot=false
 
 // Runs the evaluation cases against the diagnostics API and prints a pass rate per case.
+// Checks: tool calls, values in the answer, cited sources, severity of the structured answer.
 // Start the API first, then run from the repo root: dotnet run tools/RunEvaluation.cs [runsPerCase]
 // The API address defaults to http://localhost:5054; set DIAGNOSTICS_API_URL to change it.
 // Every answered run is also written to eval/results.jsonl for the AI-assisted evaluators (azure-ai-evaluation).
@@ -57,7 +58,8 @@ foreach (var testCase in cases)
         $"{testCase.Id,-32} {passed}/{runsPerCase}" +
         $"   tools {results.Count(r => r.ToolsOk)}/{runsPerCase}" +
         $"   contains {results.Count(r => r.ContainsOk)}/{runsPerCase}" +
-        $"   sources {results.Count(r => r.SourcesOk)}/{runsPerCase}");
+        $"   sources {results.Count(r => r.SourcesOk)}/{runsPerCase}" +
+        $"   severity {results.Count(r => r.SeverityOk)}/{runsPerCase}");
 
     for (var i = 0; i < results.Count; i++)
     {
@@ -103,8 +105,9 @@ static async Task<RunResult> RunAsync(HttpClient client, EvalCase testCase)
     var toolsOk = CheckTools(testCase, result, failures);
     var containsOk = CheckContains(testCase, result, failures);
     var sourcesOk = CheckSources(testCase, result, failures);
+    var severityOk = CheckSeverity(testCase, result, failures);
 
-    return new RunResult(toolsOk, containsOk, sourcesOk, failures) { Response = result };
+    return new RunResult(toolsOk, containsOk, sourcesOk, severityOk, failures) { Response = result };
 }
 
 // One line in the input format of azure-ai-evaluation: query and response for all evaluators,
@@ -275,6 +278,25 @@ static bool CheckSources(EvalCase testCase, DiagnosticResult result, List<string
     return false;
 }
 
+// Severity from the structured answer (agent/diagnosis-schema.json); no expectedSeverity = not checked.
+static bool CheckSeverity(EvalCase testCase, DiagnosticResult result, List<string> failures)
+{
+    if (testCase.ExpectedSeverity is null)
+    {
+        return true;
+    }
+
+    var actual = result.Diagnosis?.Severity;
+
+    if (string.Equals(actual, testCase.ExpectedSeverity, StringComparison.OrdinalIgnoreCase))
+    {
+        return true;
+    }
+
+    failures.Add($"severity: expected {testCase.ExpectedSeverity}, got {actual ?? "none"}");
+    return false;
+}
+
 static int? ReadMachineId(string arguments)
 {
     try
@@ -315,16 +337,18 @@ public sealed record EvalCase(
     string[]? AnswerMustContain,
     string[]? ExpectedSources,
     bool? ExpectToolError,
-    string[]? AnswerMustNotMatch);
+    string[]? AnswerMustNotMatch,
+    string? ExpectedSeverity);
 public sealed record ToolCall(string Name, string Arguments, string Result);
-public sealed record DiagnosticResult(string Answer, string[] Sources, ToolCall[] ToolCalls);
+public sealed record DiagnosticResult(string Answer, Diagnosis? Diagnosis, string[] Sources, ToolCall[] ToolCalls);
+public sealed record Diagnosis(string Severity);
 public sealed record Chunk(string? Filename, double? Score, string? Text);
 
-public sealed record RunResult(bool ToolsOk, bool ContainsOk, bool SourcesOk, List<string> Failures)
+public sealed record RunResult(bool ToolsOk, bool ContainsOk, bool SourcesOk, bool SeverityOk, List<string> Failures)
 {
     public DiagnosticResult? Response { get; init; }
 
-    public bool Passed => ToolsOk && ContainsOk && SourcesOk;
+    public bool Passed => ToolsOk && ContainsOk && SourcesOk && SeverityOk;
 
-    public static RunResult Error(string message) => new(false, false, false, [message]);
+    public static RunResult Error(string message) => new(false, false, false, false, [message]);
 }

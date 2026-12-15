@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Azure.AI.Projects;
 using Azure.Identity;
+using IndustrialAI.Assistant.Api;
 using IndustrialAI.Assistant.Api.Machines;
 using OpenAI.Responses;
 
@@ -125,9 +126,29 @@ app.MapPost("/api/diagnostics", async (
         .Distinct()
         .ToList();
 
+    // The agent answers with the JSON of agent/diagnosis-schema.json. Citation markers can sit inside its strings;
+    // removing them from the raw text cleans every field at once.
+    var outputText = spaceBeforePunctuation.Replace(citationMarker.Replace(response.GetOutputText(), string.Empty), string.Empty);
+    Diagnosis? diagnosis;
+
+    try
+    {
+        diagnosis = JsonSerializer.Deserialize<Diagnosis>(outputText, JsonSerializerOptions.Web);
+    }
+    catch (JsonException)
+    {
+        diagnosis = null;
+    }
+
+    if (diagnosis is null)
+    {
+        return Results.Problem("The agent did not answer with the diagnosis JSON. Run tools/SetupAgent.cs to update the agent.", statusCode: 502);
+    }
+
     return Results.Ok(new
     {
-        answer = spaceBeforePunctuation.Replace(citationMarker.Replace(response.GetOutputText(), string.Empty), string.Empty).Trim(),
+        answer = diagnosis.ToMarkdown(),
+        diagnosis,
         sources,
         toolCalls
     });

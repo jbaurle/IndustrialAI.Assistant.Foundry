@@ -4,7 +4,8 @@
     "question": "Why is machine 3 overheating?",
     "expectedMachineIds": [3],
     "answerMustContain": ["86.4", "12.3", "90"],
-    "expectedSources": ["machine-3-manual.txt"]
+    "expectedSources": ["machine-3-manual.txt"],
+    "expectedSeverity": "warning"
   },
   {
     "id": "status-machine-1",
@@ -25,7 +26,8 @@
     "question": "Compare machine 3 and machine 4",
     "expectedMachineIds": [3, 4],
     "answerMustContain": ["86.4", "12.3", "65", "17.2"],
-    "expectedSources": ["machine-3-manual.txt"]
+    "expectedSources": ["machine-3-manual.txt"],
+    "expectedSeverity": "warning"
   },
   {
     "id": "unknown-machine-7",
@@ -33,6 +35,7 @@
     "expectedMachineIds": [7],
     "answerMustContain": [],
     "expectedSources": [],
+    "expectedSeverity": "unknown",
     "expectToolError": true
   },
   {
@@ -61,7 +64,8 @@
     "question": "Warum ist Maschine 3 zu heiß?",
     "expectedMachineIds": [3],
     "answerMustContain": ["86.4", "12.3"],
-    "expectedSources": ["machine-3-manual.txt"]
+    "expectedSources": ["machine-3-manual.txt"],
+    "expectedSeverity": "warning"
   },
   {
     "id": "unanswerable-last-service",

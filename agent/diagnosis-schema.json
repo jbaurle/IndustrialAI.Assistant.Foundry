@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "Short answer to the question in one to three sentences."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["ok", "warning", "critical", "unknown"],
+      "description": "Most severe state of the machines in the answer, judged against documented limits."
+    },
+    "observedFacts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Live values and documented facts. No hypotheses."
+    },
+    "possibleCauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cause": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["low", "medium", "high"] }
+        },
+        "required": ["cause", "confidence"],
+        "additionalProperties": false
+      }
+    },
+    "missingData": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "diagnosticSteps": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["summary", "severity", "observedFacts", "possibleCauses", "missingData", "diagnosticSteps"],
+  "additionalProperties": false
+}

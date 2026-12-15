@@ -7,16 +7,18 @@
 #:property PublishAot=false
 
 // Creates or updates the Foundry agent from the files in this repo:
-//   knowledge/*.txt          uploaded into a vector store for File Search (only when the agent has none yet)
-//   agent/instructions.txt   the agent's instructions
-//   agent/machine-tool.json  the get_machine_status function tool
-// A new agent version is saved only when model, instructions or tool definition changed.
+//   knowledge/*.txt              uploaded into a vector store for File Search (only when the agent has none yet)
+//   agent/instructions.txt       the agent's instructions
+//   agent/machine-tool.json      the get_machine_status function tool
+//   agent/diagnosis-schema.json  the JSON schema of the answer (structured output)
+// A new agent version is saved only when model, instructions, tool definition or schema changed.
 //
 // Run from the repo root:
 //   dotnet run tools/SetupAgent.cs            create or update
 //   dotnet run tools/SetupAgent.cs --delete   delete the agent, its vector store and the uploaded files
 
 using System.ClientModel;
+using System.ClientModel.Primitives;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Azure.AI.Projects;
@@ -90,17 +92,27 @@ var tool = JsonNode.Parse(await File.ReadAllTextAsync("agent/machine-tool.json")
 var toolName = (string)tool["name"]!;
 var toolDescription = (string)tool["description"]!;
 var toolParameters = tool["parameters"]!;
+const string DiagnosisFormatName = "diagnosis";
+var diagnosisSchema = JsonNode.Parse(await File.ReadAllTextAsync("agent/diagnosis-schema.json"))!;
 
 if (current is not null && IsUnchanged(current))
 {
-    Console.WriteLine("Model, instructions and tool are unchanged. Nothing to do.");
+    Console.WriteLine("Model, instructions, tool and schema are unchanged. Nothing to do.");
     return;
 }
 
 var definition = new DeclarativeAgentDefinition(model)
 {
     Instructions = instructions,
-    ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Low }
+    ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Low },
+    // Structured output. Foundry rejects text.format per request when an agent is used, so it belongs here.
+    TextOptions = new ResponseTextOptions
+    {
+        TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
+            jsonSchemaFormatName: DiagnosisFormatName,
+            jsonSchema: BinaryData.FromString(diagnosisSchema.ToJsonString()),
+            jsonSchemaIsStrict: true)
+    }
 };
 
 definition.Tools.Add(ResponseTool.CreateFileSearchTool(storeIds));
@@ -122,7 +134,21 @@ bool IsUnchanged(DeclarativeAgentDefinition existing)
         && existing.Instructions?.ReplaceLineEndings("\n").Trim() == instructions
         && function is not null
         && function.FunctionDescription == toolDescription
-        && JsonNode.DeepEquals(JsonNode.Parse(function.FunctionParameters.ToString()), toolParameters);
+        && JsonNode.DeepEquals(JsonNode.Parse(function.FunctionParameters.ToString()), toolParameters)
+        && JsonNode.DeepEquals(ReadSchema(existing.TextOptions?.TextFormat), diagnosisSchema);
+}
+
+// The json_schema format type is internal; its wire form is {"type":"json_schema","name":...,"schema":{...},"strict":true}.
+static JsonNode? ReadSchema(ResponseTextFormat? format)
+{
+    if (format is null)
+    {
+        return null;
+    }
+
+    var json = JsonNode.Parse(ModelReaderWriter.Write(format, ModelReaderWriterOptions.Json).ToString());
+
+    return (string?)json?["name"] == DiagnosisFormatName ? json["schema"] : null;
 }
 
 static async Task<ProjectsAgentVersion?> GetLatestVersionAsync(AgentAdministrationClient admin, string agentName)

@@ -9,10 +9,10 @@ Code: `IndustrialAI.Assistant.Api/Machines/MachineDataService.cs`, the loop in
 ## The function
 
 `get_machine_status(machineId: int)` returns temperature (°C), coolant flow (L/min) and vibration
-(mm/s). `MachineDataService` simulates machines 1 to 5: machine 3 runs hot (86.4 °C, 12.3 L/min),
-machine 4 vibrates (7.4 mm/s). An unknown ID returns an error object, not an exception.
+(mm/s). `MachineDataService` simulates machines 1 to 5. Machine 3 runs hot (86.4 °C, 12.3 L/min),
+and machine 4 vibrates (7.4 mm/s). An unknown ID returns an error object, not an exception.
 
-The schema is strict: one required integer, `additionalProperties: false`.
+The schema is strict, with one required integer and `additionalProperties: false`.
 
 ## The loop
 
@@ -22,8 +22,8 @@ The schema is strict: one required integer, `additionalProperties: false`.
 3. It sends the outputs back with `PreviousResponseId = response.Id`.
 4. It repeats until the response has no function calls. More than 5 rounds return HTTP 502.
 
-Unknown machine, unknown function and invalid arguments go back to the model as error JSON, so the
-agent can say that a machine does not exist.
+An unknown machine, an unknown function or invalid arguments go back to the model as error JSON, so
+the agent can say that a machine does not exist.
 
 ## Steps
 
@@ -38,11 +38,11 @@ agent can say that a machine does not exist.
 
 A tool alone was not enough. Without explicit instructions, the agent did not call the tool and
 answered from the manuals. With a rule for the tool only, it called the tool and skipped File
-Search. `agent/instructions.txt` requires both for every question about a specific machine: live
-values from `get_machine_status`, limits from that machine's manual.
+Search. `agent/instructions.txt` requires both for every question about a specific machine. Live
+values come from `get_machine_status`, limits from that machine's manual.
 
 ## Test values
 
 The first values for machine 3 were 88 °C and 11 L/min. The same numbers are in
-`temperature-alarm-history.txt`, so a correct answer did not prove that the tool was called. Test
-values must exist only in the live data.
+`temperature-alarm-history.txt`, so a correct answer did not prove that the agent called the tool.
+Test values must exist only in the live data.

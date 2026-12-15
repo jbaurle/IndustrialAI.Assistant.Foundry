@@ -5,36 +5,45 @@ sources, over several runs per question.
 
 ## Why the API returns tool calls
 
-`/api/diagnostics` returns `toolCalls` next to the answer: every `get_machine_status` call with
-arguments and result, and every `file_search` call with its queries and the retrieved chunks
-(file name, score, text). The chunks are requested with
+`/api/diagnostics` returns `toolCalls` together with the answer. This field lists every
+`get_machine_status` call with arguments and result, and every `file_search` call with its queries and the retrieved chunks
+(file name, score, text). The API requests the chunks with
 `IncludedProperties = { IncludedResponseProperty.FileSearchCallResults }`. A test can check what the
 agent did, not only what it wrote.
 
 ## Rule checks
 
-`eval/cases.json` holds 10 cases: single machines, a comparison of two machines, an unknown machine,
-questions the manuals answer, the alarm history (old values, not live), a German question and an
-unanswerable question. Each case defines:
+`eval/cases.json` holds 10 cases. They cover:
 
-- `expectedMachineIds`: machine IDs for `get_machine_status`; `null` = any, `[]` = no call
+- single machines
+- a comparison of two machines
+- an unknown machine
+- questions the manuals answer
+- the alarm history (old values, not live)
+- a German question
+- an unanswerable question
+
+Each case defines:
+
+- `expectedMachineIds`: machine IDs for `get_machine_status`, `null` = any, `[]` = no call
 - `answerMustContain`: values the answer must contain (comma decimals count too)
 - `answerMustNotMatch`: regexes the answer must not match, e.g. an invented service date
 - `expectedSources`: files that must be cited
 - `expectToolError`: the tool must return an error (unknown machine)
+- `expectedSeverity`: `severity` of the structured answer (step 6), e.g. `warning` for machine 3
 
 Steps:
 
 1. Start the API.
-2. `dotnet run tools/RunEvaluation.cs 3` runs every case 3 times. Exit code 1 if a run failed.
+2. `dotnet run tools/RunEvaluation.cs 3` runs every case 3 times. The exit code is 1 if a run failed.
 3. The output separates "no file_search call" from "searched but not cited".
-4. Every answered run is written to `eval/results.jsonl` for the next step.
+4. The script writes every answered run to `eval/results.jsonl` for the next step.
 
 ## AI-assisted evaluators
 
 `labs/evaluation/evaluate.py` scores `eval/results.jsonl` with groundedness, relevance and tool call
-accuracy from `azure-ai-evaluation`, judged by `gpt-5-mini`. The run is also uploaded to the Foundry
-project (portal, Evaluations).
+accuracy from `azure-ai-evaluation`, judged by `gpt-5-mini`. The script also uploads the run to the
+Foundry project (portal, Evaluations).
 
 ```bash
 python -m venv labs/evaluation/.venv
@@ -43,23 +52,25 @@ labs/evaluation/.venv/Scripts/python labs/evaluation/evaluate.py
 ```
 
 `labs/evaluation/cloud_evaluate.py` runs the same evaluators in Foundry through the Evals API. The
-rows go inline with the run, no storage account is needed.
+script sends the rows inline with the run. The run needs no storage account.
 
 Environment variables: `JUDGE_DEPLOYMENT` (default `gpt-5-mini`), `EVALUATION_NAME`.
 
 ## Pitfalls
 
-- One passing run proves little. A rare failure (1 of 30 runs without sources) showed up only with
+- One passing run proves little. A rare failure (1 of 30 runs without sources) appeared only with
   several runs per case.
-- gpt-5 judges are reasoning models: pass `is_reasoning_model=True`.
-- Pass the credential to the evaluator, not in `model_config`; `azure-ai-evaluation` 1.18.12 rejects it
+- gpt-5 judges are reasoning models. Pass `is_reasoning_model=True`.
+- Pass the credential to the evaluator, not in `model_config`. `azure-ai-evaluation` 1.18.12 rejects it
   there.
 - A small judge deployment hits 429 token limits. Retries succeed, but some rows can stay unscored.
-- The Evals API rejects a run when a row has a field an evaluator supports but the data mapping
-  leaves out.
+- The data mapping must include every row field that an evaluator supports. Otherwise the Evals API
+  rejects the run.
 - Tool call accuracy cannot score rows without function calls.
 
 ## Saved runs
 
 - `eval/runs/2026-12-14-agent-v7/`: original agent, 100 of 100 rule-check runs (10 per case).
 - `eval/runs/2026-12-14-fresh-setup/`: an agent created with `SetupAgent.cs`, 30 of 30 runs.
+- `eval/runs/2026-12-15-structured-output/`: agent version 9 with structured output (step 6), 30 of
+  30 runs including the severity check.

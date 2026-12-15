@@ -76,18 +76,43 @@
         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Error}" Foreground="Firebrick"
                    TextWrapping="Wrap" Margin="0,8,0,0" />
 
-        <!-- The agent answers in Markdown. -->
+        <!-- The API builds the Markdown from the agent's JSON answer; the severity comes from the same JSON. -->
         <Border Grid.Row="3" Margin="0,8,0,0" BorderBrush="#DDD" BorderThickness="1" Background="White">
-            <mdxam:MarkdownScrollViewer x:Name="AnswerViewer" Markdown="{Binding Answer}" Padding="12,4"
-                                        VerticalScrollBarVisibility="Auto">
-                <!-- Compact style, but with the window font so answer and side panel match. -->
-                <mdxam:MarkdownScrollViewer.MarkdownStyle>
-                    <Style TargetType="FlowDocument" BasedOn="{x:Static mdxam:MarkdownStyle.Compact}">
-                        <Setter Property="FontFamily" Value="Segoe UI" />
-                        <Setter Property="FontSize" Value="14" />
-                    </Style>
-                </mdxam:MarkdownScrollViewer.MarkdownStyle>
-            </mdxam:MarkdownScrollViewer>
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Margin="12,12,0,0" Padding="10,3" HorizontalAlignment="Left" CornerRadius="3">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#7A7F87" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Severity}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Severity}" Value="ok">
+                                    <Setter Property="Background" Value="#2E7D32" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Severity}" Value="warning">
+                                    <Setter Property="Background" Value="#C25E00" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Severity}" Value="critical">
+                                    <Setter Property="Background" Value="#B3261E" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding Severity, StringFormat='Severity: {0}'}" Foreground="White" FontWeight="SemiBold" />
+                </Border>
+
+                <mdxam:MarkdownScrollViewer x:Name="AnswerViewer" Markdown="{Binding Answer}" Padding="12,4"
+                                            VerticalScrollBarVisibility="Auto">
+                    <!-- Compact style, but with the window font so answer and side panel match. -->
+                    <mdxam:MarkdownScrollViewer.MarkdownStyle>
+                        <Style TargetType="FlowDocument" BasedOn="{x:Static mdxam:MarkdownStyle.Compact}">
+                            <Setter Property="FontFamily" Value="Segoe UI" />
+                            <Setter Property="FontSize" Value="14" />
+                        </Style>
+                    </mdxam:MarkdownScrollViewer.MarkdownStyle>
+                </mdxam:MarkdownScrollViewer>
+            </DockPanel>
         </Border>
 
         <!-- Side panel: what the answer is based on. -->
