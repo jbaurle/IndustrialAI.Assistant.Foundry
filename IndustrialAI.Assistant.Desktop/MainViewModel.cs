@@ -10,7 +10,7 @@ public sealed partial class MainViewModel(DiagnosticsClient client, TimeSpan tim
 {
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AskCommand))]
-    public partial string Question { get; set; } = "";
+    public partial string Question { get; set; } = "Why is machine 3 overheating?";
 
     [ObservableProperty]
     public partial string Answer { get; set; } = "";

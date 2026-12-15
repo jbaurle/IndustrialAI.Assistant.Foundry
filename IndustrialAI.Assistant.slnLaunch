@@ -1,0 +1,16 @@
+[
+  {
+    "Name": "Desktop + API",
+    "Projects": [
+      {
+        "Path": "IndustrialAI.Assistant.Desktop\\IndustrialAI.Assistant.Desktop.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "IndustrialAI.Assistant.Api\\IndustrialAI.Assistant.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
+  }
+]
