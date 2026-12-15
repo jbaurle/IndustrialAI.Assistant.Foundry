@@ -14,15 +14,9 @@ desktop client.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Desktop["WPF desktop app&nbsp;&nbsp;"] -->|"POST /api/diagnostics"| Api["ASP.NET Core API&nbsp;&nbsp;"]
-    Eval["RunEvaluation.cs&nbsp;&nbsp;"] -->|"POST /api/diagnostics"| Api
-    Api -->|"Responses API"| Agent["Foundry agent&nbsp;&nbsp;<br/>gpt-5-mini"]
-    Agent --> FileSearch["File Search&nbsp;&nbsp;<br/>knowledge/*.txt&nbsp;&nbsp;"]
-    Agent -.->|"get_machine_status&nbsp;&nbsp;"| Api
-    Api --> Machines["MachineDataService&nbsp;&nbsp;<br/>simulated values&nbsp;&nbsp;"]
-```
+![Architecture: desktop app and evaluation call the API, the API runs the Foundry agent, the agent uses File Search and calls get_machine_status back in the API](docs/architecture.png)
+
+Diagram source: [docs/architecture.mmd](docs/architecture.mmd) (Mermaid).
 
 The agent decides which tools to use. File Search runs inside Foundry. `get_machine_status` is a
 function tool: Foundry returns the call to the API, the API runs it and sends the result back until

@@ -1,0 +1,7 @@
+flowchart LR
+    Desktop["WPF desktop app"] -->|"POST /api/diagnostics"| Api["ASP.NET Core API"]
+    Eval["RunEvaluation.cs"] -->|"POST /api/diagnostics"| Api
+    Api -->|"Responses API"| Agent["Foundry agent<br/>gpt-5-mini"]
+    Agent --> FileSearch["File Search<br/>knowledge/*.txt"]
+    Agent -.->|"get_machine_status"| Api
+    Api --> Machines["MachineDataService<br/>simulated values"]
