@@ -70,7 +70,10 @@ Environment variables: `JUDGE_DEPLOYMENT` (default `gpt-5-mini`), `EVALUATION_NA
 
 ## Saved runs
 
-- `eval/runs/2026-12-14-agent-v7/`: original agent, 100 of 100 rule-check runs (10 per case).
-- `eval/runs/2026-12-14-fresh-setup/`: an agent created with `SetupAgent.cs`, 30 of 30 runs.
-- `eval/runs/2026-12-15-structured-output/`: agent version 9 with structured output (step 6), 30 of
-  30 runs including the severity check.
+The saved runs are examples from one Foundry project. Each summary names the commit of the agent
+files. Your own runs will differ, because both the answers and the judge come from language models.
+
+- `eval/runs/2026-12-14-fresh-setup/`: an agent created with `SetupAgent.cs`, before structured
+  output, 30 of 30 rule-check runs.
+- `eval/runs/2026-12-15-structured-output/`: with structured output (step 6), 30 of 30 runs
+  including the severity check.

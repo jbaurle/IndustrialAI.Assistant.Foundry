@@ -1,8 +1,7 @@
 # Evaluation 2026-12-14, fresh setup
 
-A new agent created from this repo with `tools/SetupAgent.cs` (own vector store, instructions as in
-`agent/instructions.txt`, same instructions as agent v8 of the original setup). It shows what a reader
-gets after following the README.
+A new agent created with `tools/SetupAgent.cs` from the agent files of commit 2d430bc, with its own
+vector store. It shows what a reader gets after following the README, before structured output.
 
 Rule checks (`tools/RunEvaluation.cs`, 3 runs per case): 30/30 runs passed.
 

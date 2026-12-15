@@ -50,7 +50,7 @@ Response, shortened:
 3. Start the API and ask "Why is machine 3 overheating?". `diagnosis.severity` is `warning`.
 4. Run `dotnet run tools/RunEvaluation.cs 3`. The output has a `severity` column. Four cases define
    `expectedSeverity`. With 3 runs per case, 30 of 30 runs passed. The AI-assisted evaluators
-   scored slightly higher than before structured output, see
+   scored about the same as before structured output, see
    [eval/runs/2026-12-15-structured-output](../eval/runs/2026-12-15-structured-output/summary.md).
 
 ![Severity badge for machine 3](screenshots/desktop-machine-3.png)

@@ -97,11 +97,11 @@ To remove everything `SetupAgent.cs` created: `dotnet run tools/SetupAgent.cs --
 
 ## Results
 
-With structured output (agent version 9) the agent passed 30 of 30 rule-check runs (10 cases,
-3 runs each, including the severity check). The AI-assisted evaluators scored groundedness 4.89
-(27 rows scored), relevance 4.96 (23 rows) and tool call accuracy 4.18 (22 rows) on a scale of 1 to 5.
+An example run with the current agent files passed 30 of 30 rule-check runs (10 cases, 3 runs
+each, including the severity check). The AI-assisted evaluators scored groundedness 4.89 (27 rows
+scored), relevance 4.96 (23 rows) and tool call accuracy 4.18 (22 rows) on a scale of 1 to 5.
 Details in [eval/runs/2026-12-15-structured-output](eval/runs/2026-12-15-structured-output/summary.md).
-The run before structured output: [eval/runs/2026-12-14-fresh-setup](eval/runs/2026-12-14-fresh-setup/summary.md).
+Your own runs will differ: the answers and the judge are language models.
 
 ## Limitations
 
