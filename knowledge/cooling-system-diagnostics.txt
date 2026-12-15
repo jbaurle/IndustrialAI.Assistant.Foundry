@@ -1,0 +1,38 @@
+Machine 3: Cooling System Diagnostics
+
+Synthetic training document for the Industrial AI Assistant
+
+1. Purpose
+
+-   This document describes basic diagnostic checks for the cooling
+    system of Machine 3. It is synthetic training data and does not
+    describe a real industrial installation.
+
+2. Operating limits
+
+-   Normal operating temperature: 60 to 75 °C.
+-   Warning threshold: above 80 °C.
+-   Critical threshold: 90 °C or higher.
+
+3. Main components
+
+-   The cooling system consists of a coolant pump, a flow sensor, a
+    control valve, and a heat exchanger.
+
+4. Checks when the warning threshold is exceeded
+
+-   Check the coolant flow rate.
+-   Check the coolant inlet temperature.
+-   Confirm the pump operating status.
+-   Check the control valve position.
+
+5. Critical temperature
+
+-   At 90 °C or higher, follow the plant’s approved safety and shutdown
+    procedures. Do not perform improvised interventions.
+
+6. Diagnostic constraints
+
+-   A high temperature alone does not prove that a specific component
+    has failed. Record relevant measurements and alarms before drawing
+    conclusions.

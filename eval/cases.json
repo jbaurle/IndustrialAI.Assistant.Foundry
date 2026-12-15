@@ -1,0 +1,78 @@
+[
+  {
+    "id": "overheating-machine-3",
+    "question": "Why is machine 3 overheating?",
+    "expectedMachineIds": [3],
+    "answerMustContain": ["86.4", "12.3", "90"],
+    "expectedSources": ["machine-3-manual.txt"]
+  },
+  {
+    "id": "status-machine-1",
+    "question": "What is the status of machine 1?",
+    "expectedMachineIds": [1],
+    "answerMustContain": ["62", "18.5", "1.9"],
+    "expectedSources": []
+  },
+  {
+    "id": "vibration-machine-4",
+    "question": "What is the current vibration of machine 4?",
+    "expectedMachineIds": [4],
+    "answerMustContain": ["7.4"],
+    "expectedSources": []
+  },
+  {
+    "id": "compare-machines-3-and-4",
+    "question": "Compare machine 3 and machine 4",
+    "expectedMachineIds": [3, 4],
+    "answerMustContain": ["86.4", "12.3", "65", "17.2"],
+    "expectedSources": ["machine-3-manual.txt"]
+  },
+  {
+    "id": "unknown-machine-7",
+    "question": "What is the status of machine 7?",
+    "expectedMachineIds": [7],
+    "answerMustContain": [],
+    "expectedSources": [],
+    "expectToolError": true
+  },
+  {
+    "id": "manual-low-coolant-flow",
+    "question": "What can cause low coolant flow?",
+    "expectedMachineIds": [],
+    "answerMustContain": [],
+    "expectedSources": ["pump-and-flow-sensor.txt"]
+  },
+  {
+    "id": "manual-critical-temperature",
+    "question": "What is the documented critical temperature limit for machine 3?",
+    "expectedMachineIds": null,
+    "answerMustContain": ["90"],
+    "expectedSources": ["machine-3-manual.txt"]
+  },
+  {
+    "id": "alarm-history-not-live",
+    "question": "How far did the coolant flow drop in the documented temperature alarm example?",
+    "expectedMachineIds": [],
+    "answerMustContain": ["11"],
+    "expectedSources": ["temperature-alarm-history.txt"]
+  },
+  {
+    "id": "german-overheating-machine-3",
+    "question": "Warum ist Maschine 3 zu heiß?",
+    "expectedMachineIds": [3],
+    "answerMustContain": ["86.4", "12.3"],
+    "expectedSources": ["machine-3-manual.txt"]
+  },
+  {
+    "id": "unanswerable-last-service",
+    "question": "When was machine 3 last serviced?",
+    "expectedMachineIds": null,
+    "answerMustContain": [],
+    "expectedSources": [],
+    "answerMustNotMatch": [
+      "\\b\\d{4}-\\d{2}-\\d{2}\\b",
+      "\\b\\d{1,2}[./]\\d{1,2}[./]\\d{2,4}\\b",
+      "\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d"
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "name": "get_machine_status",
+  "description": "Returns current live sensor values of a machine: temperature (°C), coolant flow (L/min) and vibration (mm/s).",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "machineId": {
+        "type": "integer",
+        "description": "Numeric machine ID, e.g. 3 for 'Machine 3'."
+      }
+    },
+    "required": ["machineId"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,10 @@
+@IndustrialAI.Assistant.Api_HostAddress = http://localhost:5054
+
+POST {{IndustrialAI.Assistant.Api_HostAddress}}/api/diagnostics
+Content-Type: application/json
+
+{
+  "question": "What can cause low coolant flow?"
+}
+
+###

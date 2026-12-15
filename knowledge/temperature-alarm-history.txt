@@ -1,0 +1,47 @@
+Machine 3: Temperature Alarm and Event Log
+
+Synthetic training document for the Industrial AI Assistant
+
+1. Purpose
+
+-   This document defines example alarm thresholds and event records for
+    training the Industrial AI Assistant. The data is fictional.
+
+2. Alarm thresholds
+
+-   Temperature above 80 °C: warning alarm.
+-   Temperature at or above 90 °C: critical alarm.
+-   Acknowledge an alarm only after the operating condition and the
+    applicable site procedure have been reviewed.
+
+3. Example event record
+
+-   09:10: temperature 72 °C, coolant flow 21 litres per minute, pump
+    running.
+-   09:14: temperature 79 °C, coolant flow 20 litres per minute, pump
+    running.
+-   09:17: temperature 84 °C, coolant flow 12 litres per minute, pump
+    running.
+-   09:20: temperature 88 °C, coolant flow 11 litres per minute, pump
+    running.
+
+4. What the record supports
+
+-   The temperature increased from 72 °C to 88 °C between 09:10 and
+    09:20.
+-   Measured coolant flow decreased from 21 to 11 litres per minute over
+    the same interval.
+-   The example record supports a correlation between rising temperature
+    and falling measured flow. It does not establish the root cause.
+
+5. Recommended review
+
+-   Validate the flow sensor and temperature sensor readings.
+-   Review valve position, pump diagnostics, and relevant controller
+    alarms.
+-   Compare with additional historical data before assigning a cause.
+
+6. Important limitation
+
+-   This is a fictional example for software testing. It must not be
+    used to operate or diagnose real equipment.

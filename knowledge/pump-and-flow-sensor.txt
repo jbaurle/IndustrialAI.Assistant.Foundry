@@ -1,0 +1,40 @@
+Machine 3: Pump and Flow Sensor
+
+Synthetic training document for the Industrial AI Assistant
+
+1. Purpose
+
+-   This document describes the relationship between coolant pump status
+    and measured coolant flow for Machine 3. It is synthetic training
+    data.
+
+2. Expected readings
+
+-   When the pump is running under normal conditions, the flow sensor
+    typically reports 18 to 24 litres per minute.
+-   A flow reading below 15 litres per minute is considered low flow.
+-   A zero flow reading while the pump status is ‘running’ requires
+    verification of both the sensor reading and the physical flow.
+
+3. Diagnostic sequence
+
+-   First, verify the timestamp and sensor identifier.
+-   Compare the current flow with recent readings.
+-   Check the pump status and any pump alarms.
+-   Review the control valve command and reported position.
+-   If available, compare the reading with an independent flow
+    measurement.
+
+4. Interpretation rules
+
+-   Low measured flow can be consistent with reduced pump performance, a
+    valve restriction, a blocked line, or a sensor fault.
+-   The flow reading alone cannot identify the root cause.
+-   Do not conclude that the pump has failed unless independent evidence
+    supports that conclusion.
+
+5. Safety
+
+-   Do not open pressurized lines or bypass interlocks. Follow approved
+    site procedures and involve qualified personnel when physical
+    inspection is required.

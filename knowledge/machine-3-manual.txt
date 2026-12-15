@@ -1,0 +1,20 @@
+Machine 3: Cooling System
+
+Normal operating temperature: 60 to 75 °C.
+Warning threshold: 80 °C.
+Critical threshold: 90 °C.
+
+The cooling system consists of a coolant pump,
+a flow sensor, a control valve, and a heat exchanger.
+
+If the temperature exceeds 80 °C, check:
+1. Coolant flow rate.
+2. Coolant inlet temperature.
+3. Pump operating status.
+4. Control valve position.
+
+If the temperature reaches 90 °C, follow the
+plant's approved safety and shutdown procedures.
+
+Do not assume a component failure without
+additional diagnostic evidence.

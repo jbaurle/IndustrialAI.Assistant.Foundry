@@ -1,0 +1,171 @@
+﻿<Window x:Class="IndustrialAI.Assistant.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:IndustrialAI.Assistant.Desktop"
+        xmlns:mdxam="clr-namespace:MdXaml;assembly=MdXaml"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
+        Title="Industrial AI Assistant" Height="720" Width="1200"
+        FontFamily="Segoe UI" FontSize="14"
+        FocusManager.FocusedElement="{Binding ElementName=QuestionBox}">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#555" />
+            <Setter Property="Margin" Value="0,16,0,6" />
+        </Style>
+
+        <!-- Shows "None" while the list is empty. -->
+        <Style x:Key="SideList" TargetType="ItemsControl">
+            <Style.Triggers>
+                <Trigger Property="HasItems" Value="False">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <TextBlock Text="None" Foreground="#999" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="320" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Row="0" Grid.ColumnSpan="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="QuestionBox"
+                     Text="{Binding Question, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="8,6" VerticalContentAlignment="Center">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding AskCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+
+            <!-- Ask and Cancel share one place: Cancel shows while a request runs. -->
+            <Grid Grid.Column="1" Margin="8,0,0,0">
+                <Button Content="Ask" Command="{Binding AskCommand}" Padding="20,6" IsDefault="True" MinWidth="90" />
+                <Button Content="Cancel" Command="{Binding AskCancelCommand}" Padding="20,6" MinWidth="90"
+                        Visibility="{Binding AskCommand.IsRunning, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </Grid>
+
+        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" IsIndeterminate="True" Height="4" Margin="0,8,0,0"
+                     Visibility="{Binding AskCommand.IsRunning, Converter={StaticResource BoolToVisibility}}" />
+
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Error}" Foreground="Firebrick"
+                   TextWrapping="Wrap" Margin="0,8,0,0" />
+
+        <!-- The agent answers in Markdown. -->
+        <Border Grid.Row="3" Margin="0,8,0,0" BorderBrush="#DDD" BorderThickness="1" Background="White">
+            <mdxam:MarkdownScrollViewer x:Name="AnswerViewer" Markdown="{Binding Answer}" Padding="12,4"
+                                        VerticalScrollBarVisibility="Auto">
+                <!-- Compact style, but with the window font so answer and side panel match. -->
+                <mdxam:MarkdownScrollViewer.MarkdownStyle>
+                    <Style TargetType="FlowDocument" BasedOn="{x:Static mdxam:MarkdownStyle.Compact}">
+                        <Setter Property="FontFamily" Value="Segoe UI" />
+                        <Setter Property="FontSize" Value="14" />
+                    </Style>
+                </mdxam:MarkdownScrollViewer.MarkdownStyle>
+            </mdxam:MarkdownScrollViewer>
+        </Border>
+
+        <!-- Side panel: what the answer is based on. -->
+        <Border Grid.Row="3" Grid.Column="1" Margin="12,8,0,0" Padding="12,0,12,12"
+                Background="#F6F7F9" BorderBrush="#DDD" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Live values" Style="{StaticResource SectionHeader}" />
+                    <ItemsControl ItemsSource="{Binding LiveValues}" Style="{StaticResource SideList}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="local:MachineReading">
+                                <Border Background="White" BorderBrush="#DDD" BorderThickness="1"
+                                        Padding="10,8" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Error}" Foreground="Firebrick" TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Grid Margin="0,4,0,0">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Temperature}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="Temperature" Foreground="#666" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Temperature}" TextAlignment="Right" />
+                                            <TextBlock Grid.Row="1" Text="Coolant flow" Foreground="#666" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CoolantFlow}" TextAlignment="Right" />
+                                            <TextBlock Grid.Row="2" Text="Vibration" Foreground="#666" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Vibration}" TextAlignment="Right" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Sources" Style="{StaticResource SectionHeader}" />
+                    <ItemsControl ItemsSource="{Binding Sources}" Style="{StaticResource SideList}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="File Search queries" Style="{StaticResource SectionHeader}" />
+                    <ItemsControl ItemsSource="{Binding SearchQueries}" Style="{StaticResource SideList}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Margin="0,0,0,4" TextWrapping="Wrap"
+                                           FontStyle="Italic" Foreground="#444" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>

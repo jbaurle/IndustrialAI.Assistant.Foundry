@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="IndustrialAI.Assistant.Api/IndustrialAI.Assistant.Api.csproj" />
+  <Project Path="IndustrialAI.Assistant.Desktop/IndustrialAI.Assistant.Desktop.csproj" />
+</Solution>
