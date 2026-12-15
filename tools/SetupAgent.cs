@@ -84,7 +84,8 @@ Console.WriteLine(latest is null ? $"Agent '{agentName}' does not exist yet." : 
 // The knowledge files are uploaded once. To upload changed files, delete the agent and run again.
 var storeIds = currentStoreIds.Count > 0 ? currentStoreIds : [await CreateVectorStoreAsync(vectorStores, files, $"{agentName}-manuals")];
 
-var instructions = (await File.ReadAllTextAsync("agent/instructions.txt")).Trim();
+// LF line endings, so a Windows checkout with CRLF does not count as a change.
+var instructions = (await File.ReadAllTextAsync("agent/instructions.txt")).ReplaceLineEndings("\n").Trim();
 var tool = JsonNode.Parse(await File.ReadAllTextAsync("agent/machine-tool.json"))!;
 var toolName = (string)tool["name"]!;
 var toolDescription = (string)tool["description"]!;
@@ -118,7 +119,7 @@ bool IsUnchanged(DeclarativeAgentDefinition existing)
     var function = existing.Tools.OfType<FunctionTool>().SingleOrDefault(t => t.FunctionName == toolName);
 
     return existing.Model == model
-        && existing.Instructions?.Trim() == instructions
+        && existing.Instructions?.ReplaceLineEndings("\n").Trim() == instructions
         && function is not null
         && function.FunctionDescription == toolDescription
         && JsonNode.DeepEquals(JsonNode.Parse(function.FunctionParameters.ToString()), toolParameters);
