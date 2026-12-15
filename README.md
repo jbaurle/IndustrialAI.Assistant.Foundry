@@ -16,12 +16,12 @@ desktop client.
 
 ```mermaid
 flowchart LR
-    Desktop[WPF desktop app] -->|POST /api/diagnostics| Api[ASP.NET Core API]
-    Eval[tools/RunEvaluation.cs] -->|POST /api/diagnostics| Api
-    Api -->|Responses API| Agent[Foundry agent<br/>gpt-5-mini]
-    Agent --> FileSearch[File Search<br/>vector store with knowledge/*.txt]
-    Agent -.->|function call get_machine_status| Api
-    Api --> Machines[MachineDataService<br/>simulated sensor values]
+    Desktop["WPF desktop app&nbsp;&nbsp;"] -->|"POST /api/diagnostics"| Api["ASP.NET Core API&nbsp;&nbsp;"]
+    Eval["RunEvaluation.cs&nbsp;&nbsp;"] -->|"POST /api/diagnostics"| Api
+    Api -->|"Responses API"| Agent["Foundry agent&nbsp;&nbsp;<br/>gpt-5-mini"]
+    Agent --> FileSearch["File Search&nbsp;&nbsp;<br/>knowledge/*.txt&nbsp;&nbsp;"]
+    Agent -.->|"get_machine_status&nbsp;&nbsp;"| Api
+    Api --> Machines["MachineDataService&nbsp;&nbsp;<br/>simulated values&nbsp;&nbsp;"]
 ```
 
 The agent decides which tools to use. File Search runs inside Foundry. `get_machine_status` is a
