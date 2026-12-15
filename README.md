@@ -10,6 +10,9 @@ questions such as "Why is machine 3 overheating?" by combining two sources:
 The repo also contains an evaluation set with rule checks and AI-assisted evaluators, and a WPF
 desktop client.
 
+The article [How to build a support assistant with Microsoft Foundry and .NET 10](https://www.parago.de/en/blog/how-to-build-a-support-assistant-with-microsoft-foundry-and-dotnet-10/)
+describes the project step by step.
+
 ![Desktop app answering "Why is machine 3 overheating?"](docs/screenshots/desktop-machine-3.png)
 
 ## Architecture
@@ -40,7 +43,7 @@ causes, missing data, diagnostic steps). The API returns it as `diagnosis` and a
 | `labs/evaluation/` | AI-assisted evaluators (Python, `azure-ai-evaluation`), local and in Foundry |
 | `labs/structured-output/` | Lab: checks whether File Search still returns citations with a JSON schema |
 | `eval/runs/` | Saved evaluation runs with summaries |
-| `docs/` | Step-by-step guides per phase |
+| `docs/` | Step-by-step guides per phase and the article as PDF |
 
 ## Prerequisites
 
@@ -115,8 +118,7 @@ Your own runs will differ: the answers and the judge are language models.
 
 ## Articles
 
-An article on [parago.de](https://www.parago.de) describes the project. I will add the link when
-the article is online.
+- [How to build a support assistant with Microsoft Foundry and .NET 10](https://www.parago.de/en/blog/how-to-build-a-support-assistant-with-microsoft-foundry-and-dotnet-10/), December 2026, also as [PDF](docs/how-to-build-a-support-assistant-with-microsoft-foundry-and-dotnet-10.pdf).
 
 ## License
 
